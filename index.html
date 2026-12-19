@@ -9,23 +9,33 @@
     <script>
         (function () {
             let saved = null;
-            try { saved = localStorage.getItem("theme"); } catch {}
+            try {
+                saved = localStorage.getItem("theme");
+                if (!saved) saved = (JSON.parse(localStorage.getItem("wtnh-settings") || "{}")).theme || null;
+            } catch {}
             const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
             document.documentElement.dataset.theme = dark ? "dark" : "light";
         })();
     </script>
     <link rel="stylesheet" href="styles.css">
-    <title>wtnh</title>
+    <title>wtnh: whens the next holiday?</title>
+    <meta name="description" content="wtnh tells you when the next holiday is in your country.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📅%3C/text%3E%3C/svg%3E">
 </head>
 <body>
     <main class="card">
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="switch to dark mode">
-            <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        </button>
-        <h1>wtnh</h1>
-        <h3>(whens the next holiday?)</h3>
-        <p class="tagline">a webapp designed to tell you when the next holiday is in your country</p>
+        <div class="top-actions">
+            <button type="button" id="settings-toggle" class="provider-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="settings-modal" aria-label="open settings" title="settings">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+        </div>
+        <header class="hero">
+            <div class="hero-title">
+                <h1>wtnh</h1>
+                <h2>whens the next holiday?</h2>
+            </div>
+            <p class="tagline">the next holiday in your country, without googling it</p>
+        </header>
         <form id="holiday-form">
             <label for="country">country</label>
             <div class="field">
@@ -34,19 +44,110 @@
                     <input id="country" type="text" role="combobox" aria-expanded="false" aria-controls="country-list" aria-autocomplete="list" placeholder="search a country..." autocomplete="off" required>
                     <ul id="country-list" class="dropdown" role="listbox" hidden></ul>
                 </div>
-                <button type="submit" id="go">find next holiday</button>
+                <button type="submit" id="go" aria-label="find next holiday"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
             </div>
         </form>
         <p id="result" role="status" aria-live="polite"></p>
         <p id="source" class="source" hidden></p>
         <div id="calendar" class="calendar" hidden></div>
+        <div id="selected-holiday" class="selected-holiday" hidden>
+            <p class="selected-label">selected</p>
+            <p id="selected-name" class="selected-name"></p>
+            <p id="selected-date" class="selected-date"></p>
+        </div>
+        <section id="ai" class="ai" hidden>
+            <div id="ai-chat" class="ai-chat"></div>
+            <p id="ai-status" class="ai-note" role="status" aria-live="polite"></p>
+            <form id="ai-form" class="ai-form">
+                <input id="ai-input" type="text" autocomplete="off" placeholder="ask ai... (empty = summary)">
+                <button type="submit" id="ai-send" aria-label="send">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+            </form>
+        </section>
         <button type="button" id="apis" class="note">wtnh uses some apis to source this data.</button>
-        <p class="credit">by <a href="https://vihar.cc" target="_blank" rel="noopener">vihar</a></p>
+        <p class="credit">by <a href="https://vihar.cc" target="_blank" rel="noopener">vihar modugula</a></p>
     </main>
+    <div id="settings-modal" class="modal" hidden>
+        <div class="modal-backdrop" id="settings-backdrop"></div>
+        <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <p id="settings-title" class="provider-menu-title">settings</p>
+            <div class="settings-scroll">
+                <p class="provider-menu-title">theme</p>
+                <label class="settings-check theme-row"><span class="theme-icon theme-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span><input type="checkbox" id="theme-switch" aria-label="dark mode"><span class="theme-icon theme-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></label>
+                <p class="provider-menu-title">preferred apis</p>
+                <p class="provider-menu-hint">drag to reorder. top one is tried first, the rest are fallbacks.</p>
+                <ul id="provider-order" class="provider-order"></ul>
+                <p class="provider-menu-title">ai features</p>
+                <label class="settings-check" id="ai-enabled-row"><input type="checkbox" id="ai-enabled"> enable ai features</label>
+                <div id="ai-config" hidden>
+                <p class="ai-note" id="ai-intro-note">bring your own api key. api requests go straight to the provider, no middleman or proxy.<br><br>your key is only kept in memory unless you save it encrypted below.</p>
+                <div class="ai-row">
+                <div class="ai-field">
+                <label id="ai-provider-label">provider</label>
+                <div class="custom-select" id="ai-provider-custom">
+                    <button type="button" id="ai-provider-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+                    <ul id="ai-provider-list" role="listbox" hidden></ul>
+                </div>
+                <select id="ai-provider" hidden>
+                    <option value="gemini" selected>gemini (best free tier)</option>
+                    <option value="groq">groq (free, fast)</option>
+                    <option value="openai">openai</option>
+                    <option value="claude">claude</option>
+                </select>
+                </div>
+                <div class="ai-field">
+                <label for="ai-model">model</label>
+                <select id="ai-model"></select>
+                </div>
+                </div>
+                <p class="ai-note" id="ai-model-note">paste a key and the full model list loads from the provider.</p>
+                <label for="ai-key" id="ai-key-label">api key</label>
+                <input id="ai-key" type="password" autocomplete="off" placeholder="paste your key...">
+                <p class="ai-note" id="ai-key-hint"></p>
+                <label class="settings-check" id="ai-save-toggle"><input type="checkbox" id="ai-save-key"> save key encrypted in this browser</label>
+                <div id="ai-save-box" hidden>
+                    <label for="ai-password" id="ai-password-label">password</label>
+                    <input id="ai-password" type="password" autocomplete="off" placeholder="set a password...">
+                    <p class="ai-note" id="ai-encrypt-note">your key is encrypted with this password (aes-gcm) and stored locally. luckily your browser remembers the encrypted string, but you have to remember or note down the decryption password! if you lose it, you will have to paste a new api key yourself.</p>
+                    <button type="button" id="ai-save-btn">save encrypted</button>
+                    <button type="button" id="ai-clear-btn">forget saved key</button>
+                </div>
+                <div id="ai-unlock-box" hidden>
+                    <label for="ai-unlock-password">unlock saved key</label>
+                    <input id="ai-unlock-password" type="password" autocomplete="off" placeholder="your password...">
+                    <button type="button" id="ai-unlock-btn">unlock</button>
+                    <button type="button" id="ai-start-fresh">start fresh (you will lose the saved encrypted key)</button>
+                </div>
+                <p class="ai-note" id="ai-save-status" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+            <button type="button" id="settings-close" class="modal-close" aria-label="close" title="close">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+    </div>
+    <div id="unlock-modal" class="modal" hidden>
+        <div class="modal-backdrop" id="unlock-backdrop"></div>
+        <div class="modal-card unlock-card" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+            <p id="unlock-title" class="unlock-title">unlock saved api key</p>
+            <p class="ai-note">you saved an encrypted key in this browser. enter your decryption password to unlock it, or forget it and paste a new one in settings.</p>
+            <label for="unlock-password">decryption password</label>
+            <input id="unlock-password" type="password" autocomplete="off" placeholder="your password...">
+            <p class="ai-note" id="unlock-status" role="status" aria-live="polite"></p>
+            <button type="button" id="unlock-btn">unlock</button>
+            <button type="button" id="unlock-forget">forget saved key</button>
+            <button type="button" id="unlock-skip">not now</button>
+            <button type="button" id="unlock-close" class="modal-close" aria-label="close" title="close">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+    </div>
     <div id="apis-modal" class="modal" hidden>
         <div class="modal-backdrop"></div>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apis-text">
             <p id="apis-text">wtnh could not have been possible without the people behind the apis. wtnh takes your input, wraps them into an api request and shows you the information nicely.</p>
+            <p class="credits-header">holiday apis</p>
             <ul class="api-list">
                 <li><a href="https://date.nager.at/" target="_blank" rel="noopener">nager.date</a></li>
                 <li><a href="https://www.calendarglobe.com/" target="_blank" rel="noopener">calendarglobe</a></li>
@@ -56,513 +157,15 @@
                 <li><a href="https://holiday.omikuji.dev/en/" target="_blank" rel="noopener">world holidays</a></li>
                 <li><a href="https://tallyfy.com/national-holidays/" target="_blank" rel="noopener">tallyfy</a></li>
             </ul>
-            <button type="button" id="apis-close" class="modal-close">close</button>
+            <p class="credits-header">flag api</p>
+            <ul class="api-list">
+                <li><a href="https://flagcdn.com/" target="_blank" rel="noopener">flagcdn</a></li>
+            </ul>
+            <button type="button" id="apis-close" class="modal-close" aria-label="close" title="close">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
         </div>
     </div>
-    <script>
-        const form = document.getElementById("holiday-form");
-        const input = document.getElementById("country");
-        const list = document.getElementById("country-list");
-        const flagBox = document.getElementById("selected-flag");
-        const button = document.getElementById("go");
-        const result = document.getElementById("result");
-        const source = document.getElementById("source");
-        const calendar = document.getElementById("calendar");
-        const themeToggle = document.getElementById("theme-toggle");
-        const sources = {
-            nager: { label: "nager.date", url: "https://date.nager.at/" },
-            calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" },
-            openworkdays: { label: "openworkdays", url: "https://openworkdays.com/" },
-            toolboxday: { label: "toolboxday", url: "https://toolboxday.com/en/" },
-            glassyear: { label: "glassyear", url: "https://glassyear.com/" },
-            worldholidays: { label: "world holidays", url: "https://holiday.omikuji.dev/en/" },
-            tallyfy: { label: "tallyfy", url: "https://tallyfy.com/national-holidays/" }
-        };
-        const COUNTRIES = [["Afghanistan","AF"],["Åland Islands","AX"],["Albania","AL"],["Algeria","DZ"],["American Samoa","AS"],["Andorra","AD"],["Angola","AO"],["Anguilla","AI"],["Antarctica","AQ"],["Antigua and Barbuda","AG"],["Argentina","AR"],["Armenia","AM"],["Aruba","AW"],["Australia","AU"],["Austria","AT"],["Azerbaijan","AZ"],["Bahamas","BS"],["Bahrain","BH"],["Bangladesh","BD"],["Barbados","BB"],["Belarus","BY"],["Belgium","BE"],["Belize","BZ"],["Benin","BJ"],["Bermuda","BM"],["Bhutan","BT"],["Bolivia","BO"],["Bosnia and Herzegovina","BA"],["Botswana","BW"],["Bouvet Island","BV"],["Brazil","BR"],["British Indian Ocean Territory","IO"],["British Virgin Islands","VG"],["Brunei","BN"],["Bulgaria","BG"],["Burkina Faso","BF"],["Burundi","BI"],["Cambodia","KH"],["Cameroon","CM"],["Canada","CA"],["Cape Verde","CV"],["Caribbean Netherlands","BQ"],["Cayman Islands","KY"],["Central African Republic","CF"],["Chad","TD"],["Chile","CL"],["China","CN"],["Christmas Island","CX"],["Cocos (Keeling) Islands","CC"],["Colombia","CO"],["Comoros","KM"],["Congo","CG"],["Cook Islands","CK"],["Costa Rica","CR"],["Croatia","HR"],["Cuba","CU"],["Curaçao","CW"],["Cyprus","CY"],["Czechia","CZ"],["Denmark","DK"],["Djibouti","DJ"],["Dominica","DM"],["Dominican Republic","DO"],["DR Congo","CD"],["Ecuador","EC"],["Egypt","EG"],["El Salvador","SV"],["Equatorial Guinea","GQ"],["Eritrea","ER"],["Estonia","EE"],["Eswatini","SZ"],["Ethiopia","ET"],["Falkland Islands","FK"],["Faroe Islands","FO"],["Fiji","FJ"],["Finland","FI"],["France","FR"],["French Guiana","GF"],["French Polynesia","PF"],["French Southern and Antarctic Lands","TF"],["Gabon","GA"],["Gambia","GM"],["Georgia","GE"],["Germany","DE"],["Ghana","GH"],["Gibraltar","GI"],["Greece","GR"],["Greenland","GL"],["Grenada","GD"],["Guadeloupe","GP"],["Guam","GU"],["Guatemala","GT"],["Guernsey","GG"],["Guinea","GN"],["Guinea-Bissau","GW"],["Guyana","GY"],["Haiti","HT"],["Heard Island and McDonald Islands","HM"],["Honduras","HN"],["Hong Kong","HK"],["Hungary","HU"],["Iceland","IS"],["India","IN"],["Indonesia","ID"],["Iran","IR"],["Iraq","IQ"],["Ireland","IE"],["Isle of Man","IM"],["Israel","IL"],["Italy","IT"],["Ivory Coast","CI"],["Jamaica","JM"],["Japan","JP"],["Jersey","JE"],["Jordan","JO"],["Kazakhstan","KZ"],["Kenya","KE"],["Kiribati","KI"],["Kosovo","XK"],["Kuwait","KW"],["Kyrgyzstan","KG"],["Laos","LA"],["Latvia","LV"],["Lebanon","LB"],["Lesotho","LS"],["Liberia","LR"],["Libya","LY"],["Liechtenstein","LI"],["Lithuania","LT"],["Luxembourg","LU"],["Macau","MO"],["Madagascar","MG"],["Malawi","MW"],["Malaysia","MY"],["Maldives","MV"],["Mali","ML"],["Malta","MT"],["Marshall Islands","MH"],["Martinique","MQ"],["Mauritania","MR"],["Mauritius","MU"],["Mayotte","YT"],["Mexico","MX"],["Micronesia","FM"],["Moldova","MD"],["Monaco","MC"],["Mongolia","MN"],["Montenegro","ME"],["Montserrat","MS"],["Morocco","MA"],["Mozambique","MZ"],["Myanmar","MM"],["Namibia","NA"],["Nauru","NR"],["Nepal","NP"],["Netherlands","NL"],["New Caledonia","NC"],["New Zealand","NZ"],["Nicaragua","NI"],["Niger","NE"],["Nigeria","NG"],["Niue","NU"],["Norfolk Island","NF"],["North Korea","KP"],["North Macedonia","MK"],["Northern Mariana Islands","MP"],["Norway","NO"],["Oman","OM"],["Pakistan","PK"],["Palau","PW"],["Palestine","PS"],["Panama","PA"],["Papua New Guinea","PG"],["Paraguay","PY"],["Peru","PE"],["Philippines","PH"],["Pitcairn Islands","PN"],["Poland","PL"],["Portugal","PT"],["Puerto Rico","PR"],["Qatar","QA"],["Réunion","RE"],["Romania","RO"],["Russia","RU"],["Rwanda","RW"],["Saint Barthélemy","BL"],["Saint Helena, Ascension and Tristan da Cunha","SH"],["Saint Kitts and Nevis","KN"],["Saint Lucia","LC"],["Saint Martin","MF"],["Saint Pierre and Miquelon","PM"],["Saint Vincent and the Grenadines","VC"],["Samoa","WS"],["San Marino","SM"],["São Tomé and Príncipe","ST"],["Saudi Arabia","SA"],["Senegal","SN"],["Serbia","RS"],["Seychelles","SC"],["Sierra Leone","SL"],["Singapore","SG"],["Sint Maarten","SX"],["Slovakia","SK"],["Slovenia","SI"],["Solomon Islands","SB"],["Somalia","SO"],["South Africa","ZA"],["South Georgia","GS"],["South Korea","KR"],["South Sudan","SS"],["Spain","ES"],["Sri Lanka","LK"],["Sudan","SD"],["Suriname","SR"],["Svalbard and Jan Mayen","SJ"],["Sweden","SE"],["Switzerland","CH"],["Syria","SY"],["Taiwan","TW"],["Tajikistan","TJ"],["Tanzania","TZ"],["Thailand","TH"],["Timor-Leste","TL"],["Togo","TG"],["Tokelau","TK"],["Tonga","TO"],["Trinidad and Tobago","TT"],["Tunisia","TN"],["Türkiye","TR"],["Turkmenistan","TM"],["Turks and Caicos Islands","TC"],["Tuvalu","TV"],["Uganda","UG"],["Ukraine","UA"],["United Arab Emirates","AE"],["United Kingdom","GB"],["United States","US"],["United States Minor Outlying Islands","UM"],["United States Virgin Islands","VI"],["Uruguay","UY"],["Uzbekistan","UZ"],["Vanuatu","VU"],["Vatican City","VA"],["Venezuela","VE"],["Vietnam","VN"],["Wallis and Futuna","WF"],["Western Sahara","EH"],["Yemen","YE"],["Zambia","ZM"],["Zimbabwe","ZW"]];
-        let selectedCode = null;
-        let activeIndex = -1;
-        let visible = [];
-        let inputWasFocused = false;
-        let closeTimer = null;
-
-        function syncThemeButton() {
-            const label = document.documentElement.dataset.theme === "dark" ? "switch to light mode" : "switch to dark mode";
-            themeToggle.setAttribute("aria-label", label);
-            themeToggle.title = label;
-        }
-
-        syncThemeButton();
-
-        themeToggle.addEventListener("click", () => {
-            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-            document.documentElement.dataset.theme = next;
-            try { localStorage.setItem("theme", next); } catch {}
-            syncThemeButton();
-        });
-
-        function flagImg(code) {
-            const img = document.createElement("img");
-            img.className = "flag";
-            img.src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
-            img.alt = "";
-            img.loading = "lazy";
-            img.width = 24;
-            img.height = 18;
-            return img;
-        }
-
-        function normalize(text) {
-            return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        }
-
-        function fuzzyScore(query, text) {
-            if (!query) return 0;
-            const t = normalize(text);
-            if (t.startsWith(query)) return 1000 - t.length;
-            const pos = t.indexOf(query);
-            if (pos !== -1) return 500 - pos;
-            let qi = 0;
-            let streak = 0;
-            let score = 0;
-            for (let i = 0; i < t.length && qi < query.length; i++) {
-                if (t[i] === query[qi]) {
-                    qi++;
-                    streak++;
-                    score += streak * 2;
-                } else {
-                    streak = 0;
-                }
-            }
-            return qi === query.length ? score : -1;
-        }
-
-        function editDistance(a, b) {
-            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-            for (let i = 1; i <= a.length; i++) {
-                for (let j = 1; j <= b.length; j++) {
-                    dp[i][j] = Math.min(
-                        dp[i - 1][j] + 1,
-                        dp[i][j - 1] + 1,
-                        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-                    );
-                }
-            }
-            return dp[a.length][b.length];
-        }
-
-        function typoScore(query, name) {
-            if (query.length < 3) return -1;
-            const t = normalize(name);
-            const candidates = new Set();
-            for (const part of [t, ...t.split(/[^a-z0-9]+/)]) {
-                for (const len of [query.length - 1, query.length, query.length + 1]) {
-                    if (len > 0 && len <= part.length) candidates.add(part.slice(0, len));
-                }
-            }
-            let best = Infinity;
-            for (const c of candidates) {
-                const d = editDistance(query, c);
-                if (d < best) best = d;
-                if (best === 0) break;
-            }
-            if (best <= 1) return 300 - best * 80;
-            if (query.length >= 6 && best <= 2) return 150;
-            return -1;
-        }
-
-        function renderOptions(query) {
-            const q = normalize(query.trim());
-            const scored = [];
-            for (const [name, code] of COUNTRIES) {
-                const nameScore = fuzzyScore(q, name);
-                const codeScore = q && normalize(code).startsWith(q) ? 1000 : -1;
-                const typo = typoScore(q, name);
-                const score = Math.max(nameScore, codeScore, typo);
-                if (score >= 0) scored.push({ name, code, score });
-            }
-            scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-            visible = scored.slice(0, 80);
-            activeIndex = -1;
-            list.innerHTML = "";
-            if (visible.length === 0) {
-                const li = document.createElement("li");
-                li.className = "empty";
-                li.textContent = "no countries found";
-                list.appendChild(li);
-            } else {
-                visible.forEach((c, i) => {
-                    const li = document.createElement("li");
-                    li.setAttribute("role", "option");
-                    li.dataset.code = c.code;
-                    li.appendChild(flagImg(c.code));
-                    const name = document.createElement("span");
-                    name.className = "name";
-                    name.textContent = c.name;
-                    li.appendChild(name);
-                    const code = document.createElement("span");
-                    code.className = "code";
-                    code.textContent = c.code;
-                    li.appendChild(code);
-                    if (c.code === selectedCode) {
-                        li.classList.add("active");
-                        activeIndex = i;
-                    }
-                    list.appendChild(li);
-                });
-            }
-            clearTimeout(closeTimer);
-            list.classList.remove("closing");
-            list.hidden = false;
-            input.setAttribute("aria-expanded", "true");
-        }
-
-        function closeList() {
-            if (list.hidden || list.classList.contains("closing")) return;
-            list.classList.add("closing");
-            input.setAttribute("aria-expanded", "false");
-            clearTimeout(closeTimer);
-            closeTimer = setTimeout(() => {
-                list.hidden = true;
-                list.classList.remove("closing");
-                activeIndex = -1;
-            }, 140);
-        }
-
-        function choose(country) {
-            selectedCode = country.code;
-            input.value = `${country.name} (${country.code})`;
-            flagBox.innerHTML = "";
-            flagBox.appendChild(flagImg(country.code));
-            flagBox.hidden = false;
-            closeList();
-        }
-
-        function setActive(index) {
-            const items = [...list.querySelectorAll('li:not(.empty)')];
-            if (!items.length) return;
-            activeIndex = (index + items.length) % items.length;
-            items.forEach((li, i) => li.classList.toggle("active", i === activeIndex));
-            items[activeIndex].scrollIntoView({ block: "nearest" });
-        }
-
-        function clearSelected() {
-            selectedCode = null;
-            input.value = "";
-            flagBox.hidden = true;
-            flagBox.innerHTML = "";
-        }
-
-        input.addEventListener("focus", () => {
-            if (selectedCode) clearSelected();
-            renderOptions(input.value);
-        });
-
-        input.addEventListener("mousedown", () => {
-            inputWasFocused = document.activeElement === input;
-        });
-
-        input.addEventListener("click", () => {
-            if (inputWasFocused) {
-                if (!list.hidden && !list.classList.contains("closing")) {
-                    closeList();
-                } else if (selectedCode) {
-                    clearSelected();
-                    renderOptions("");
-                } else {
-                    renderOptions(input.value);
-                }
-            }
-        });
-
-        input.addEventListener("input", () => {
-            selectedCode = null;
-            flagBox.hidden = true;
-            flagBox.innerHTML = "";
-            renderOptions(input.value);
-        });
-
-        input.addEventListener("keydown", (e) => {
-            if (e.key === "Backspace" && selectedCode) {
-                e.preventDefault();
-                clearSelected();
-                renderOptions("");
-            } else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                if (list.hidden || list.classList.contains("closing")) renderOptions(selectedCode ? "" : input.value);
-                setActive(activeIndex + 1);
-            } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive(activeIndex - 1);
-            } else if (e.key === "Enter" && !list.hidden && !list.classList.contains("closing") && visible.length > 0) {
-                e.preventDefault();
-                const country = activeIndex >= 0 ? visible[activeIndex] : visible[0];
-                choose({ name: country.name, code: country.code });
-            } else if (e.key === "Escape") {
-                closeList();
-            }
-        });
-
-        list.addEventListener("mousedown", (e) => {
-            const li = e.target.closest("li[data-code]");
-            if (!li) return;
-            e.preventDefault();
-            const code = li.dataset.code;
-            const country = COUNTRIES.find(c => c[1] === code);
-            choose({ name: country[0], code });
-        });
-
-        list.addEventListener("mousemove", (e) => {
-            const li = e.target.closest("li[data-code]");
-            if (!li) return;
-            const items = [...list.querySelectorAll('li:not(.empty)')];
-            const index = items.indexOf(li);
-            if (index !== activeIndex) setActive(index);
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!e.target.closest(".combo")) closeList();
-        });
-
-        const apisButton = document.getElementById("apis");
-        const apisModal = document.getElementById("apis-modal");
-        const apisClose = document.getElementById("apis-close");
-
-        let modalCloseTimer = null;
-
-        function closeModal() {
-            if (apisModal.hidden || apisModal.classList.contains("closing")) return;
-            apisModal.classList.add("closing");
-            clearTimeout(modalCloseTimer);
-            modalCloseTimer = setTimeout(() => {
-                apisModal.hidden = true;
-                apisModal.classList.remove("closing");
-            }, 160);
-        }
-
-        apisButton.addEventListener("click", () => {
-            clearTimeout(modalCloseTimer);
-            apisModal.classList.remove("closing");
-            apisModal.hidden = false;
-            apisClose.focus();
-        });
-
-        apisClose.addEventListener("click", closeModal);
-
-        apisModal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
-
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && !apisModal.hidden) closeModal();
-        });
-
-        async function fromNager(country, year) {
-            const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
-            if (res.status === 204 || !res.ok) return null;
-            const holidays = await res.json();
-            return holidays.map(h => ({ date: h.date, name: h.name }));
-        }
-
-        async function fromCalendarGlobe(country, year) {
-            const res = await fetch("https://www.calendarglobe.com/api/v1/countries.json");
-            if (!res.ok) return null;
-            const { countries } = await res.json();
-            const match = countries.find(c => c.code === country);
-            const url = match && match.years[String(year)];
-            if (!url) return null;
-            const data = await fetch(url);
-            if (!data.ok) return null;
-            const json = await data.json();
-            return json.holidays
-                .filter(h => h.type === "public")
-                .map(h => ({ date: h.date, name: h.name }));
-        }
-
-        function localDateString(d) {
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-        }
-
-        async function fromOpenWorkdays(country, year) {
-            const res = await fetch(`https://openworkdays.com/api/v1/${country.toLowerCase()}/${year}.json`);
-            if (!res.ok) return null;
-            const json = await res.json();
-            if (!Array.isArray(json.holidays)) return null;
-            return json.holidays.map(h => ({ date: h.date, name: h.name }));
-        }
-
-        async function fromToolboxDay(country, year) {
-            const res = await fetch(`https://toolboxday.com/data/v1/holidays/${country.toLowerCase()}/${year}.json`);
-            if (!res.ok) return null;
-            const json = await res.json();
-            if (!Array.isArray(json.holidays)) return null;
-            return json.holidays.filter(h => h.nationwide !== false).map(h => ({ date: h.date, name: h.name }));
-        }
-
-        async function fromGlassyear(country, year) {
-            const res = await fetch(`https://glassyear.com/api/v1/${country.toLowerCase()}/${year}.json?lang=en`);
-            if (!res.ok) return null;
-            const json = await res.json();
-            if (!Array.isArray(json.holidays)) return null;
-            return json.holidays.map(h => ({ date: h.date, name: h.name_en || h.name }));
-        }
-
-        async function fromWorldHolidays(country, year) {
-            const res = await fetch(`https://holiday.omikuji.dev/api/v1/country/${country.toLowerCase()}.json`);
-            if (!res.ok) return null;
-            const json = await res.json();
-            if (!Array.isArray(json.holidays)) return null;
-            return json.holidays
-                .filter(h => h.date.startsWith(`${year}-`) && (!h.regions || h.regions.length === 0) && !h.scope)
-                .map(h => ({
-                    date: h.date,
-                    name: typeof h.name === "string" ? h.name : (h.name && h.name.en) || h.local || "holiday"
-                }));
-        }
-
-        async function fromTallyfy(country, year) {
-            const res = await fetch(`https://tallyfy.com/national-holidays/api/${country.toUpperCase()}/${year}.json`);
-            if (!res.ok) return null;
-            const json = await res.json();
-            if (!Array.isArray(json.holidays)) return null;
-            return json.holidays
-                .filter(h => !h.type || h.type === "national")
-                .map(h => ({ date: h.date, name: h.name }));
-        }
-
-        const providers = [
-            ["nager", fromNager],
-            ["calendarglobe", fromCalendarGlobe],
-            ["openworkdays", fromOpenWorkdays],
-            ["toolboxday", fromToolboxDay],
-            ["glassyear", fromGlassyear],
-            ["worldholidays", fromWorldHolidays],
-            ["tallyfy", fromTallyfy]
-        ];
-
-        async function findNext(country, startYear) {
-            const today = localDateString(new Date());
-            for (const year of [startYear, startYear + 1]) {
-                for (const [key, load] of providers) {
-                    let holidays = null;
-                    try { holidays = await load(country, year); } catch {}
-                    if (!holidays || holidays.length === 0) continue;
-                    const sorted = [...holidays].sort((a, b) => a.date.localeCompare(b.date));
-                    const next = sorted.find(h => h.date >= today);
-                    if (next) return { ...next, source: key, holidays: sorted };
-                    break;
-                }
-            }
-            return null;
-        }
-
-        function renderCalendar(year, monthIndex, holidays) {
-            calendar.innerHTML = "";
-
-            const title = document.createElement("p");
-            title.className = "calendar-title";
-            title.textContent = new Date(year, monthIndex, 1).toLocaleDateString(undefined, {
-                month: "long",
-                year: "numeric"
-            });
-            calendar.appendChild(title);
-
-            const grid = document.createElement("div");
-            grid.className = "calendar-grid";
-
-            for (const dayName of ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]) {
-                const label = document.createElement("span");
-                label.className = "calendar-weekday";
-                label.textContent = dayName;
-                grid.appendChild(label);
-            }
-
-            const firstDay = new Date(year, monthIndex, 1).getDay();
-            const totalDays = new Date(year, monthIndex + 1, 0).getDate();
-            const now = new Date();
-            const isCurrentMonth = now.getFullYear() === year && now.getMonth() === monthIndex;
-
-            for (let i = 0; i < firstDay; i++) {
-                const blank = document.createElement("span");
-                blank.className = "calendar-day blank";
-                grid.appendChild(blank);
-            }
-
-            for (let day = 1; day <= totalDays; day++) {
-                const cell = document.createElement("span");
-                cell.className = "calendar-day";
-                cell.textContent = day;
-                const key = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-                const names = holidays.get(key);
-                const isToday = isCurrentMonth && day === now.getDate();
-                if (names) cell.classList.add("holiday");
-                if (isToday) cell.classList.add("today");
-                const tooltip = [isToday ? "Today" : null, names ? names.join(", ") : null].filter(Boolean).join(" — ");
-                if (tooltip) {
-                    const column = (firstDay + day - 1) % 7;
-                    if (column <= 1) cell.classList.add("tooltip-left");
-                    else if (column >= 5) cell.classList.add("tooltip-right");
-                    cell.dataset.tooltip = tooltip;
-                    cell.tabIndex = 0;
-                    cell.setAttribute("aria-label", isToday && names ? `Today: ${names.join(", ")}` : isToday ? "Today" : `${day}: ${names.join(", ")}`);
-                }
-                grid.appendChild(cell);
-            }
-
-            calendar.appendChild(grid);
-        }
-
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            let country = selectedCode;
-            if (!country) {
-                const typed = input.value.trim();
-                const byName = COUNTRIES.find(c => normalize(c[0]) === normalize(typed) || normalize(`${c[0]} (${c[1]})`) === normalize(typed));
-                if (byName) country = byName[1];
-                else if (/^[a-z]{2}$/i.test(typed)) country = typed.toUpperCase();
-            }
-            if (!country) { result.textContent = "pick a country from the list."; return; }
-            closeList();
-            result.textContent = "loading...";
-            result.className = "loading";
-            source.hidden = true;
-            calendar.hidden = true;
-            button.disabled = true;
-            try {
-                const next = await findNext(country, new Date().getFullYear());
-                if (!next) throw new Error();
-                const [y, m, d] = next.date.split("-").map(Number);
-                const holidayDate = new Date(y, m - 1, d);
-                const now = new Date();
-                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-                const days = Math.round((holidayDate - today) / 86400000);
-                const niceDate = holidayDate.toLocaleDateString(undefined, {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                });
-                const countdown = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
-                result.textContent = `${next.name} — ${niceDate} · ${countdown}`;
-                result.className = "success";
-                const s = sources[next.source];
-                source.innerHTML = `source: <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`;
-                source.hidden = false;
-                const monthHolidays = new Map();
-                for (const h of next.holidays) {
-                    const [hy, hm] = h.date.split("-").map(Number);
-                    if (hy === y && hm === m) {
-                        if (!monthHolidays.has(h.date)) monthHolidays.set(h.date, []);
-                        monthHolidays.get(h.date).push(h.name);
-                    }
-                }
-                renderCalendar(y, m - 1, monthHolidays);
-                calendar.hidden = false;
-            } catch {
-                result.textContent = "could not fetch holidays for that country.";
-                result.className = "error";
-            } finally {
-                button.disabled = false;
-            }
-        });
-    </script>
+    <script src="script.js" defer></script>
 </body>
 </html>
