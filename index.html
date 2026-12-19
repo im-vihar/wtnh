@@ -27,6 +27,7 @@
         </form>
         <p id="result" role="status" aria-live="polite"></p>
         <p id="source" class="source" hidden></p>
+        <div id="calendar" class="calendar" hidden></div>
         <button type="button" id="apis" class="note">wtnh uses some apis to source this data.</button>
         <p class="credit">by <a href="https://vihar.cc" target="_blank" rel="noopener">vihar</a></p>
     </main>
@@ -37,6 +38,11 @@
             <ul class="api-list">
                 <li><a href="https://date.nager.at/" target="_blank" rel="noopener">nager.date</a></li>
                 <li><a href="https://www.calendarglobe.com/" target="_blank" rel="noopener">calendarglobe</a></li>
+                <li><a href="https://openworkdays.com/" target="_blank" rel="noopener">openworkdays</a></li>
+                <li><a href="https://toolboxday.com/en/" target="_blank" rel="noopener">toolboxday</a></li>
+                <li><a href="https://glassyear.com/" target="_blank" rel="noopener">glassyear</a></li>
+                <li><a href="https://holiday.omikuji.dev/en/" target="_blank" rel="noopener">world holidays</a></li>
+                <li><a href="https://tallyfy.com/national-holidays/" target="_blank" rel="noopener">tallyfy</a></li>
             </ul>
             <button type="button" id="apis-close" class="modal-close">close</button>
         </div>
@@ -49,9 +55,15 @@
         const button = document.getElementById("go");
         const result = document.getElementById("result");
         const source = document.getElementById("source");
+        const calendar = document.getElementById("calendar");
         const sources = {
             nager: { label: "nager.date", url: "https://date.nager.at/" },
-            calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" }
+            calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" },
+            openworkdays: { label: "openworkdays", url: "https://openworkdays.com/" },
+            toolboxday: { label: "toolboxday", url: "https://toolboxday.com/en/" },
+            glassyear: { label: "glassyear", url: "https://glassyear.com/" },
+            worldholidays: { label: "world holidays", url: "https://holiday.omikuji.dev/en/" },
+            tallyfy: { label: "tallyfy", url: "https://tallyfy.com/national-holidays/" }
         };
         const COUNTRIES = [["Afghanistan","AF"],["Åland Islands","AX"],["Albania","AL"],["Algeria","DZ"],["American Samoa","AS"],["Andorra","AD"],["Angola","AO"],["Anguilla","AI"],["Antarctica","AQ"],["Antigua and Barbuda","AG"],["Argentina","AR"],["Armenia","AM"],["Aruba","AW"],["Australia","AU"],["Austria","AT"],["Azerbaijan","AZ"],["Bahamas","BS"],["Bahrain","BH"],["Bangladesh","BD"],["Barbados","BB"],["Belarus","BY"],["Belgium","BE"],["Belize","BZ"],["Benin","BJ"],["Bermuda","BM"],["Bhutan","BT"],["Bolivia","BO"],["Bosnia and Herzegovina","BA"],["Botswana","BW"],["Bouvet Island","BV"],["Brazil","BR"],["British Indian Ocean Territory","IO"],["British Virgin Islands","VG"],["Brunei","BN"],["Bulgaria","BG"],["Burkina Faso","BF"],["Burundi","BI"],["Cambodia","KH"],["Cameroon","CM"],["Canada","CA"],["Cape Verde","CV"],["Caribbean Netherlands","BQ"],["Cayman Islands","KY"],["Central African Republic","CF"],["Chad","TD"],["Chile","CL"],["China","CN"],["Christmas Island","CX"],["Cocos (Keeling) Islands","CC"],["Colombia","CO"],["Comoros","KM"],["Congo","CG"],["Cook Islands","CK"],["Costa Rica","CR"],["Croatia","HR"],["Cuba","CU"],["Curaçao","CW"],["Cyprus","CY"],["Czechia","CZ"],["Denmark","DK"],["Djibouti","DJ"],["Dominica","DM"],["Dominican Republic","DO"],["DR Congo","CD"],["Ecuador","EC"],["Egypt","EG"],["El Salvador","SV"],["Equatorial Guinea","GQ"],["Eritrea","ER"],["Estonia","EE"],["Eswatini","SZ"],["Ethiopia","ET"],["Falkland Islands","FK"],["Faroe Islands","FO"],["Fiji","FJ"],["Finland","FI"],["France","FR"],["French Guiana","GF"],["French Polynesia","PF"],["French Southern and Antarctic Lands","TF"],["Gabon","GA"],["Gambia","GM"],["Georgia","GE"],["Germany","DE"],["Ghana","GH"],["Gibraltar","GI"],["Greece","GR"],["Greenland","GL"],["Grenada","GD"],["Guadeloupe","GP"],["Guam","GU"],["Guatemala","GT"],["Guernsey","GG"],["Guinea","GN"],["Guinea-Bissau","GW"],["Guyana","GY"],["Haiti","HT"],["Heard Island and McDonald Islands","HM"],["Honduras","HN"],["Hong Kong","HK"],["Hungary","HU"],["Iceland","IS"],["India","IN"],["Indonesia","ID"],["Iran","IR"],["Iraq","IQ"],["Ireland","IE"],["Isle of Man","IM"],["Israel","IL"],["Italy","IT"],["Ivory Coast","CI"],["Jamaica","JM"],["Japan","JP"],["Jersey","JE"],["Jordan","JO"],["Kazakhstan","KZ"],["Kenya","KE"],["Kiribati","KI"],["Kosovo","XK"],["Kuwait","KW"],["Kyrgyzstan","KG"],["Laos","LA"],["Latvia","LV"],["Lebanon","LB"],["Lesotho","LS"],["Liberia","LR"],["Libya","LY"],["Liechtenstein","LI"],["Lithuania","LT"],["Luxembourg","LU"],["Macau","MO"],["Madagascar","MG"],["Malawi","MW"],["Malaysia","MY"],["Maldives","MV"],["Mali","ML"],["Malta","MT"],["Marshall Islands","MH"],["Martinique","MQ"],["Mauritania","MR"],["Mauritius","MU"],["Mayotte","YT"],["Mexico","MX"],["Micronesia","FM"],["Moldova","MD"],["Monaco","MC"],["Mongolia","MN"],["Montenegro","ME"],["Montserrat","MS"],["Morocco","MA"],["Mozambique","MZ"],["Myanmar","MM"],["Namibia","NA"],["Nauru","NR"],["Nepal","NP"],["Netherlands","NL"],["New Caledonia","NC"],["New Zealand","NZ"],["Nicaragua","NI"],["Niger","NE"],["Nigeria","NG"],["Niue","NU"],["Norfolk Island","NF"],["North Korea","KP"],["North Macedonia","MK"],["Northern Mariana Islands","MP"],["Norway","NO"],["Oman","OM"],["Pakistan","PK"],["Palau","PW"],["Palestine","PS"],["Panama","PA"],["Papua New Guinea","PG"],["Paraguay","PY"],["Peru","PE"],["Philippines","PH"],["Pitcairn Islands","PN"],["Poland","PL"],["Portugal","PT"],["Puerto Rico","PR"],["Qatar","QA"],["Réunion","RE"],["Romania","RO"],["Russia","RU"],["Rwanda","RW"],["Saint Barthélemy","BL"],["Saint Helena, Ascension and Tristan da Cunha","SH"],["Saint Kitts and Nevis","KN"],["Saint Lucia","LC"],["Saint Martin","MF"],["Saint Pierre and Miquelon","PM"],["Saint Vincent and the Grenadines","VC"],["Samoa","WS"],["San Marino","SM"],["São Tomé and Príncipe","ST"],["Saudi Arabia","SA"],["Senegal","SN"],["Serbia","RS"],["Seychelles","SC"],["Sierra Leone","SL"],["Singapore","SG"],["Sint Maarten","SX"],["Slovakia","SK"],["Slovenia","SI"],["Solomon Islands","SB"],["Somalia","SO"],["South Africa","ZA"],["South Georgia","GS"],["South Korea","KR"],["South Sudan","SS"],["Spain","ES"],["Sri Lanka","LK"],["Sudan","SD"],["Suriname","SR"],["Svalbard and Jan Mayen","SJ"],["Sweden","SE"],["Switzerland","CH"],["Syria","SY"],["Taiwan","TW"],["Tajikistan","TJ"],["Tanzania","TZ"],["Thailand","TH"],["Timor-Leste","TL"],["Togo","TG"],["Tokelau","TK"],["Tonga","TO"],["Trinidad and Tobago","TT"],["Tunisia","TN"],["Türkiye","TR"],["Turkmenistan","TM"],["Turks and Caicos Islands","TC"],["Tuvalu","TV"],["Uganda","UG"],["Ukraine","UA"],["United Arab Emirates","AE"],["United Kingdom","GB"],["United States","US"],["United States Minor Outlying Islands","UM"],["United States Virgin Islands","VI"],["Uruguay","UY"],["Uzbekistan","UZ"],["Vanuatu","VU"],["Vatican City","VA"],["Venezuela","VE"],["Vietnam","VN"],["Wallis and Futuna","WF"],["Western Sahara","EH"],["Yemen","YE"],["Zambia","ZM"],["Zimbabwe","ZW"]];
         let selectedCode = null;
@@ -337,23 +349,135 @@
                 .map(h => ({ date: h.date, name: h.name }));
         }
 
+        function localDateString(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        async function fromOpenWorkdays(country, year) {
+            const res = await fetch(`https://openworkdays.com/api/v1/${country.toLowerCase()}/${year}.json`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json.holidays)) return null;
+            return json.holidays.map(h => ({ date: h.date, name: h.name }));
+        }
+
+        async function fromToolboxDay(country, year) {
+            const res = await fetch(`https://toolboxday.com/data/v1/holidays/${country.toLowerCase()}/${year}.json`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json.holidays)) return null;
+            return json.holidays.filter(h => h.nationwide !== false).map(h => ({ date: h.date, name: h.name }));
+        }
+
+        async function fromGlassyear(country, year) {
+            const res = await fetch(`https://glassyear.com/api/v1/${country.toLowerCase()}/${year}.json?lang=en`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json.holidays)) return null;
+            return json.holidays.map(h => ({ date: h.date, name: h.name_en || h.name }));
+        }
+
+        async function fromWorldHolidays(country, year) {
+            const res = await fetch(`https://holiday.omikuji.dev/api/v1/country/${country.toLowerCase()}.json`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json.holidays)) return null;
+            return json.holidays
+                .filter(h => h.date.startsWith(`${year}-`) && (!h.regions || h.regions.length === 0) && !h.scope)
+                .map(h => ({
+                    date: h.date,
+                    name: typeof h.name === "string" ? h.name : (h.name && h.name.en) || h.local || "holiday"
+                }));
+        }
+
+        async function fromTallyfy(country, year) {
+            const res = await fetch(`https://tallyfy.com/national-holidays/api/${country.toUpperCase()}/${year}.json`);
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json.holidays)) return null;
+            return json.holidays
+                .filter(h => !h.type || h.type === "national")
+                .map(h => ({ date: h.date, name: h.name }));
+        }
+
+        const providers = [
+            ["nager", fromNager],
+            ["calendarglobe", fromCalendarGlobe],
+            ["openworkdays", fromOpenWorkdays],
+            ["toolboxday", fromToolboxDay],
+            ["glassyear", fromGlassyear],
+            ["worldholidays", fromWorldHolidays],
+            ["tallyfy", fromTallyfy]
+        ];
+
         async function findNext(country, startYear) {
-            const today = new Date().toISOString().slice(0, 10);
+            const today = localDateString(new Date());
             for (const year of [startYear, startYear + 1]) {
-                let holidays = null;
-                let used = "nager";
-                try { holidays = await fromNager(country, year); } catch {}
-                if (!holidays || holidays.length === 0) {
-                    used = "calendarglobe";
-                    try { holidays = await fromCalendarGlobe(country, year); } catch {}
+                for (const [key, load] of providers) {
+                    let holidays = null;
+                    try { holidays = await load(country, year); } catch {}
+                    if (!holidays || holidays.length === 0) continue;
+                    const sorted = [...holidays].sort((a, b) => a.date.localeCompare(b.date));
+                    const next = sorted.find(h => h.date >= today);
+                    if (next) return { ...next, source: key, holidays: sorted };
+                    break;
                 }
-                if (!holidays) continue;
-                const next = holidays
-                    .sort((a, b) => a.date.localeCompare(b.date))
-                    .find(h => h.date >= today);
-                if (next) return { ...next, source: used };
             }
             return null;
+        }
+
+        function renderCalendar(year, monthIndex, holidays) {
+            calendar.innerHTML = "";
+
+            const title = document.createElement("p");
+            title.className = "calendar-title";
+            title.textContent = new Date(year, monthIndex, 1).toLocaleDateString(undefined, {
+                month: "long",
+                year: "numeric"
+            });
+            calendar.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "calendar-grid";
+
+            for (const dayName of ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]) {
+                const label = document.createElement("span");
+                label.className = "calendar-weekday";
+                label.textContent = dayName;
+                grid.appendChild(label);
+            }
+
+            const firstDay = new Date(year, monthIndex, 1).getDay();
+            const totalDays = new Date(year, monthIndex + 1, 0).getDate();
+            const now = new Date();
+            const isCurrentMonth = now.getFullYear() === year && now.getMonth() === monthIndex;
+
+            for (let i = 0; i < firstDay; i++) {
+                const blank = document.createElement("span");
+                blank.className = "calendar-day blank";
+                grid.appendChild(blank);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const cell = document.createElement("span");
+                cell.className = "calendar-day";
+                cell.textContent = day;
+                const key = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const names = holidays.get(key);
+                if (names) {
+                    cell.classList.add("holiday");
+                    const column = (firstDay + day - 1) % 7;
+                    if (column <= 1) cell.classList.add("tooltip-left");
+                    else if (column >= 5) cell.classList.add("tooltip-right");
+                    cell.dataset.tooltip = names.join(", ");
+                    cell.tabIndex = 0;
+                    cell.setAttribute("aria-label", `${day}: ${names.join(", ")}`);
+                }
+                if (isCurrentMonth && day === now.getDate()) cell.classList.add("today");
+                grid.appendChild(cell);
+            }
+
+            calendar.appendChild(grid);
         }
 
         form.addEventListener("submit", async (e) => {
@@ -370,15 +494,38 @@
             result.textContent = "loading...";
             result.className = "loading";
             source.hidden = true;
+            calendar.hidden = true;
             button.disabled = true;
             try {
                 const next = await findNext(country, new Date().getFullYear());
                 if (!next) throw new Error();
-                result.textContent = `${next.name} on ${next.date}`;
+                const [y, m, d] = next.date.split("-").map(Number);
+                const holidayDate = new Date(y, m - 1, d);
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const days = Math.round((holidayDate - today) / 86400000);
+                const niceDate = holidayDate.toLocaleDateString(undefined, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+                const countdown = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+                result.textContent = `${next.name} — ${niceDate} · ${countdown}`;
                 result.className = "success";
                 const s = sources[next.source];
                 source.innerHTML = `source: <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`;
                 source.hidden = false;
+                const monthHolidays = new Map();
+                for (const h of next.holidays) {
+                    const [hy, hm] = h.date.split("-").map(Number);
+                    if (hy === y && hm === m) {
+                        if (!monthHolidays.has(h.date)) monthHolidays.set(h.date, []);
+                        monthHolidays.get(h.date).push(h.name);
+                    }
+                }
+                renderCalendar(y, m - 1, monthHolidays);
+                calendar.hidden = false;
             } catch {
                 result.textContent = "could not fetch holidays for that country.";
                 result.className = "error";
