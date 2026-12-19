@@ -15,9 +15,13 @@
         <h3>(whens the next holiday?)</h3>
         <p class="tagline">a webapp designed to tell you when the next holiday is in your country</p>
         <form id="holiday-form">
-            <label for="country">country code</label>
+            <label for="country">country</label>
             <div class="field">
-                <input id="country" placeholder="e.g. us" maxlength="2" autocomplete="country" required>
+                <div class="combo">
+                    <span id="selected-flag" class="selected-flag" hidden></span>
+                    <input id="country" type="text" role="combobox" aria-expanded="false" aria-controls="country-list" aria-autocomplete="list" placeholder="search a country..." autocomplete="off" required>
+                    <ul id="country-list" class="dropdown" role="listbox" hidden></ul>
+                </div>
                 <button type="submit" id="go">find next holiday</button>
             </div>
         </form>
@@ -28,6 +32,8 @@
     <script>
         const form = document.getElementById("holiday-form");
         const input = document.getElementById("country");
+        const list = document.getElementById("country-list");
+        const flagBox = document.getElementById("selected-flag");
         const button = document.getElementById("go");
         const result = document.getElementById("result");
         const source = document.getElementById("source");
@@ -35,6 +41,216 @@
             nager: { label: "nager.date", url: "https://date.nager.at/" },
             calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" }
         };
+        const COUNTRIES = [["Afghanistan","AF"],["Åland Islands","AX"],["Albania","AL"],["Algeria","DZ"],["American Samoa","AS"],["Andorra","AD"],["Angola","AO"],["Anguilla","AI"],["Antarctica","AQ"],["Antigua and Barbuda","AG"],["Argentina","AR"],["Armenia","AM"],["Aruba","AW"],["Australia","AU"],["Austria","AT"],["Azerbaijan","AZ"],["Bahamas","BS"],["Bahrain","BH"],["Bangladesh","BD"],["Barbados","BB"],["Belarus","BY"],["Belgium","BE"],["Belize","BZ"],["Benin","BJ"],["Bermuda","BM"],["Bhutan","BT"],["Bolivia","BO"],["Bosnia and Herzegovina","BA"],["Botswana","BW"],["Bouvet Island","BV"],["Brazil","BR"],["British Indian Ocean Territory","IO"],["British Virgin Islands","VG"],["Brunei","BN"],["Bulgaria","BG"],["Burkina Faso","BF"],["Burundi","BI"],["Cambodia","KH"],["Cameroon","CM"],["Canada","CA"],["Cape Verde","CV"],["Caribbean Netherlands","BQ"],["Cayman Islands","KY"],["Central African Republic","CF"],["Chad","TD"],["Chile","CL"],["China","CN"],["Christmas Island","CX"],["Cocos (Keeling) Islands","CC"],["Colombia","CO"],["Comoros","KM"],["Congo","CG"],["Cook Islands","CK"],["Costa Rica","CR"],["Croatia","HR"],["Cuba","CU"],["Curaçao","CW"],["Cyprus","CY"],["Czechia","CZ"],["Denmark","DK"],["Djibouti","DJ"],["Dominica","DM"],["Dominican Republic","DO"],["DR Congo","CD"],["Ecuador","EC"],["Egypt","EG"],["El Salvador","SV"],["Equatorial Guinea","GQ"],["Eritrea","ER"],["Estonia","EE"],["Eswatini","SZ"],["Ethiopia","ET"],["Falkland Islands","FK"],["Faroe Islands","FO"],["Fiji","FJ"],["Finland","FI"],["France","FR"],["French Guiana","GF"],["French Polynesia","PF"],["French Southern and Antarctic Lands","TF"],["Gabon","GA"],["Gambia","GM"],["Georgia","GE"],["Germany","DE"],["Ghana","GH"],["Gibraltar","GI"],["Greece","GR"],["Greenland","GL"],["Grenada","GD"],["Guadeloupe","GP"],["Guam","GU"],["Guatemala","GT"],["Guernsey","GG"],["Guinea","GN"],["Guinea-Bissau","GW"],["Guyana","GY"],["Haiti","HT"],["Heard Island and McDonald Islands","HM"],["Honduras","HN"],["Hong Kong","HK"],["Hungary","HU"],["Iceland","IS"],["India","IN"],["Indonesia","ID"],["Iran","IR"],["Iraq","IQ"],["Ireland","IE"],["Isle of Man","IM"],["Israel","IL"],["Italy","IT"],["Ivory Coast","CI"],["Jamaica","JM"],["Japan","JP"],["Jersey","JE"],["Jordan","JO"],["Kazakhstan","KZ"],["Kenya","KE"],["Kiribati","KI"],["Kosovo","XK"],["Kuwait","KW"],["Kyrgyzstan","KG"],["Laos","LA"],["Latvia","LV"],["Lebanon","LB"],["Lesotho","LS"],["Liberia","LR"],["Libya","LY"],["Liechtenstein","LI"],["Lithuania","LT"],["Luxembourg","LU"],["Macau","MO"],["Madagascar","MG"],["Malawi","MW"],["Malaysia","MY"],["Maldives","MV"],["Mali","ML"],["Malta","MT"],["Marshall Islands","MH"],["Martinique","MQ"],["Mauritania","MR"],["Mauritius","MU"],["Mayotte","YT"],["Mexico","MX"],["Micronesia","FM"],["Moldova","MD"],["Monaco","MC"],["Mongolia","MN"],["Montenegro","ME"],["Montserrat","MS"],["Morocco","MA"],["Mozambique","MZ"],["Myanmar","MM"],["Namibia","NA"],["Nauru","NR"],["Nepal","NP"],["Netherlands","NL"],["New Caledonia","NC"],["New Zealand","NZ"],["Nicaragua","NI"],["Niger","NE"],["Nigeria","NG"],["Niue","NU"],["Norfolk Island","NF"],["North Korea","KP"],["North Macedonia","MK"],["Northern Mariana Islands","MP"],["Norway","NO"],["Oman","OM"],["Pakistan","PK"],["Palau","PW"],["Palestine","PS"],["Panama","PA"],["Papua New Guinea","PG"],["Paraguay","PY"],["Peru","PE"],["Philippines","PH"],["Pitcairn Islands","PN"],["Poland","PL"],["Portugal","PT"],["Puerto Rico","PR"],["Qatar","QA"],["Réunion","RE"],["Romania","RO"],["Russia","RU"],["Rwanda","RW"],["Saint Barthélemy","BL"],["Saint Helena, Ascension and Tristan da Cunha","SH"],["Saint Kitts and Nevis","KN"],["Saint Lucia","LC"],["Saint Martin","MF"],["Saint Pierre and Miquelon","PM"],["Saint Vincent and the Grenadines","VC"],["Samoa","WS"],["San Marino","SM"],["São Tomé and Príncipe","ST"],["Saudi Arabia","SA"],["Senegal","SN"],["Serbia","RS"],["Seychelles","SC"],["Sierra Leone","SL"],["Singapore","SG"],["Sint Maarten","SX"],["Slovakia","SK"],["Slovenia","SI"],["Solomon Islands","SB"],["Somalia","SO"],["South Africa","ZA"],["South Georgia","GS"],["South Korea","KR"],["South Sudan","SS"],["Spain","ES"],["Sri Lanka","LK"],["Sudan","SD"],["Suriname","SR"],["Svalbard and Jan Mayen","SJ"],["Sweden","SE"],["Switzerland","CH"],["Syria","SY"],["Taiwan","TW"],["Tajikistan","TJ"],["Tanzania","TZ"],["Thailand","TH"],["Timor-Leste","TL"],["Togo","TG"],["Tokelau","TK"],["Tonga","TO"],["Trinidad and Tobago","TT"],["Tunisia","TN"],["Türkiye","TR"],["Turkmenistan","TM"],["Turks and Caicos Islands","TC"],["Tuvalu","TV"],["Uganda","UG"],["Ukraine","UA"],["United Arab Emirates","AE"],["United Kingdom","GB"],["United States","US"],["United States Minor Outlying Islands","UM"],["United States Virgin Islands","VI"],["Uruguay","UY"],["Uzbekistan","UZ"],["Vanuatu","VU"],["Vatican City","VA"],["Venezuela","VE"],["Vietnam","VN"],["Wallis and Futuna","WF"],["Western Sahara","EH"],["Yemen","YE"],["Zambia","ZM"],["Zimbabwe","ZW"]];
+        let selectedCode = null;
+        let activeIndex = -1;
+        let visible = [];
+
+        function flagImg(code) {
+            const img = document.createElement("img");
+            img.className = "flag";
+            img.src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+            img.alt = "";
+            img.loading = "lazy";
+            img.width = 24;
+            img.height = 18;
+            return img;
+        }
+
+        function normalize(text) {
+            return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function fuzzyScore(query, text) {
+            if (!query) return 0;
+            const t = normalize(text);
+            if (t.startsWith(query)) return 1000 - t.length;
+            const pos = t.indexOf(query);
+            if (pos !== -1) return 500 - pos;
+            let qi = 0;
+            let streak = 0;
+            let score = 0;
+            for (let i = 0; i < t.length && qi < query.length; i++) {
+                if (t[i] === query[qi]) {
+                    qi++;
+                    streak++;
+                    score += streak * 2;
+                } else {
+                    streak = 0;
+                }
+            }
+            return qi === query.length ? score : -1;
+        }
+
+        function editDistance(a, b) {
+            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) {
+                for (let j = 1; j <= b.length; j++) {
+                    dp[i][j] = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+                    );
+                }
+            }
+            return dp[a.length][b.length];
+        }
+
+        function typoScore(query, name) {
+            if (query.length < 3) return -1;
+            const t = normalize(name);
+            const candidates = new Set();
+            for (const part of [t, ...t.split(/[^a-z0-9]+/)]) {
+                for (const len of [query.length - 1, query.length, query.length + 1]) {
+                    if (len > 0 && len <= part.length) candidates.add(part.slice(0, len));
+                }
+            }
+            let best = Infinity;
+            for (const c of candidates) {
+                const d = editDistance(query, c);
+                if (d < best) best = d;
+                if (best === 0) break;
+            }
+            if (best <= 1) return 300 - best * 80;
+            if (query.length >= 6 && best <= 2) return 150;
+            return -1;
+        }
+
+        function renderOptions(query) {
+            const q = normalize(query.trim());
+            const scored = [];
+            for (const [name, code] of COUNTRIES) {
+                const nameScore = fuzzyScore(q, name);
+                const codeScore = q && normalize(code).startsWith(q) ? 1000 : -1;
+                const typo = typoScore(q, name);
+                const score = Math.max(nameScore, codeScore, typo);
+                if (score >= 0) scored.push({ name, code, score });
+            }
+            scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+            visible = scored.slice(0, 80);
+            activeIndex = -1;
+            list.innerHTML = "";
+            if (visible.length === 0) {
+                const li = document.createElement("li");
+                li.className = "empty";
+                li.textContent = "no countries found";
+                list.appendChild(li);
+            } else {
+                visible.forEach((c, i) => {
+                    const li = document.createElement("li");
+                    li.setAttribute("role", "option");
+                    li.dataset.code = c.code;
+                    li.appendChild(flagImg(c.code));
+                    const name = document.createElement("span");
+                    name.className = "name";
+                    name.textContent = c.name;
+                    li.appendChild(name);
+                    const code = document.createElement("span");
+                    code.className = "code";
+                    code.textContent = c.code;
+                    li.appendChild(code);
+                    if (c.code === selectedCode) {
+                        li.classList.add("active");
+                        activeIndex = i;
+                    }
+                    list.appendChild(li);
+                });
+            }
+            list.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+        }
+
+        function closeList() {
+            list.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            activeIndex = -1;
+        }
+
+        function choose(country) {
+            selectedCode = country.code;
+            input.value = `${country.name} (${country.code})`;
+            flagBox.innerHTML = "";
+            flagBox.appendChild(flagImg(country.code));
+            flagBox.hidden = false;
+            closeList();
+        }
+
+        function setActive(index) {
+            const items = [...list.querySelectorAll('li:not(.empty)')];
+            if (!items.length) return;
+            activeIndex = (index + items.length) % items.length;
+            items.forEach((li, i) => li.classList.toggle("active", i === activeIndex));
+            items[activeIndex].scrollIntoView({ block: "nearest" });
+        }
+
+        function clearSelected() {
+            selectedCode = null;
+            input.value = "";
+            flagBox.hidden = true;
+            flagBox.innerHTML = "";
+        }
+
+        input.addEventListener("focus", () => {
+            if (selectedCode) clearSelected();
+            renderOptions(input.value);
+        });
+
+        input.addEventListener("click", () => {
+            if (selectedCode) {
+                clearSelected();
+                renderOptions("");
+            }
+        });
+
+        input.addEventListener("input", () => {
+            selectedCode = null;
+            flagBox.hidden = true;
+            flagBox.innerHTML = "";
+            renderOptions(input.value);
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && selectedCode) {
+                e.preventDefault();
+                clearSelected();
+                renderOptions("");
+            } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (list.hidden) renderOptions(selectedCode ? "" : input.value);
+                setActive(activeIndex + 1);
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive(activeIndex - 1);
+            } else if (e.key === "Enter" && !list.hidden && visible.length > 0) {
+                e.preventDefault();
+                const country = activeIndex >= 0 ? visible[activeIndex] : visible[0];
+                choose({ name: country.name, code: country.code });
+            } else if (e.key === "Escape") {
+                closeList();
+            }
+        });
+
+        list.addEventListener("mousedown", (e) => {
+            const li = e.target.closest("li[data-code]");
+            if (!li) return;
+            e.preventDefault();
+            const code = li.dataset.code;
+            const country = COUNTRIES.find(c => c[1] === code);
+            choose({ name: country[0], code });
+        });
+
+        list.addEventListener("mousemove", (e) => {
+            const li = e.target.closest("li[data-code]");
+            if (!li) return;
+            const items = [...list.querySelectorAll('li:not(.empty)')];
+            const index = items.indexOf(li);
+            if (index !== activeIndex) setActive(index);
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".combo")) closeList();
+        });
 
         async function fromNager(country, year) {
             const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
@@ -79,8 +295,15 @@
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const country = input.value.trim().toUpperCase();
-            if (!country) { result.textContent = "enter a country code."; return; }
+            let country = selectedCode;
+            if (!country) {
+                const typed = input.value.trim();
+                const byName = COUNTRIES.find(c => normalize(c[0]) === normalize(typed) || normalize(`${c[0]} (${c[1]})`) === normalize(typed));
+                if (byName) country = byName[1];
+                else if (/^[a-z]{2}$/i.test(typed)) country = typed.toUpperCase();
+            }
+            if (!country) { result.textContent = "pick a country from the list."; return; }
+            closeList();
             result.textContent = "loading...";
             result.className = "loading";
             source.hidden = true;
