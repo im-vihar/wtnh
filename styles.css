@@ -311,6 +311,25 @@ button:disabled {
   opacity: 0.8;
 }
 
+.credit {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #3f645c;
+}
+
+.credit a {
+  color: #0f766e;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.18s ease, border-color 0.18s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.credit a:hover {
+  color: #0b5f59;
+  border-bottom-color: #0b5f59;
+}
+
 @media (max-width: 420px) {
   .card {
     padding: 1.5rem;
