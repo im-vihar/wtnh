@@ -673,7 +673,7 @@ button:disabled { opacity: 0.6; cursor: wait; transform: none; }
   .field {
     flex-direction: column;
   }
-  
+
 .combo { width: 100%; } }
 
 .ai { margin-top: 18px; text-align: left; }
@@ -684,7 +684,6 @@ button:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
 .ai-user { background: var(--tint); align-self: flex-end; }
 
-/* hero cleanup */
 
 .hero-title {
   display: flex;
@@ -817,7 +816,6 @@ h2::before {
 
 .ai-assistant { background: var(--accent-wash); white-space: normal; }
 
-/* settings ui/ux pass */
 
 #settings-title {
   font-family: "Sour Gummy", sans-serif;
@@ -1409,3 +1407,9 @@ body.compact .top-actions {
 #ai-start-fresh { background: none; color: var(--error); border: 1px solid var(--border-soft); }
 #ai-start-fresh:hover { background: var(--hover); }
 [hidden] { display: none !important; }
+.share-btn { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.7rem auto 0; padding: 0.5rem 1rem; border-radius: 999px; background: var(--tint); color: var(--muted); border: 1px solid var(--border-soft); font-weight: 600; }
+.share-btn:hover { background: var(--hover); color: var(--text); }
+body.compact .share-btn { grid-column: 1 / -1; justify-self: center; }
+#result.loading { display: flex; align-items: center; justify-content: center; gap: 0.6rem; color: var(--muted); font-weight: 600; margin-top: 1.5rem; }
+.spinner { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

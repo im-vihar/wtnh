@@ -48,6 +48,10 @@
             </div>
         </form>
         <p id="result" role="status" aria-live="polite"></p>
+        <button type="button" id="share" class="share-btn" hidden>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+            <span id="share-label">share</span>
+        </button>
         <p id="source" class="source" hidden></p>
         <div id="calendar" class="calendar" hidden></div>
         <div id="selected-holiday" class="selected-holiday" hidden>
@@ -146,7 +150,7 @@
     <div id="apis-modal" class="modal" hidden>
         <div class="modal-backdrop"></div>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apis-text">
-            <p id="apis-text">wtnh could not have been possible without the people behind the apis. wtnh takes your input, wraps them into an api request and shows you the information nicely.</p>
+            <p id="apis-text">wtnh could not have been possible without the people behind the apis. wtnh takes your input, wraps it into an api request and shows you the information nicely.</p>
             <p class="credits-header">holiday apis</p>
             <ul class="api-list">
                 <li><a href="https://date.nager.at/" target="_blank" rel="noopener">nager.date</a></li>

@@ -693,8 +693,12 @@ form.addEventListener("submit", async (e) => {
         else if (/^[a-z]{2}$/i.test(typed)) country = typed.toUpperCase();
     }
     if (!country) { result.textContent = "pick a country from the list."; return; }
+    const countryEntry = COUNTRIES.find(c => c[1] === country);
+    if (countryEntry) choose({ name: countryEntry[0], code: countryEntry[1] });
+    selectedCode = country;
     closeList();
-    result.textContent = "loading...";
+    document.body.classList.add("compact");
+    result.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>loading holidays...</span>';
     result.className = "loading";
     source.hidden = true;
     calendar.hidden = true;
@@ -722,6 +726,12 @@ form.addEventListener("submit", async (e) => {
         result.querySelector(".result-countdown").textContent = countdown;
         result.className = "success";
             document.body.classList.add("compact");
+            document.getElementById("share").hidden = false;
+            try {
+                const url = new URL(location.href);
+                url.searchParams.set("country", country);
+                history.replaceState(null, "", url);
+            } catch {}
             document.getElementById("ai-input").focus({ preventScroll: true });
         const s = sources[next.source];
         source.innerHTML = `source: <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`;
@@ -746,7 +756,6 @@ form.addEventListener("submit", async (e) => {
     }
 });
 
-// ---- ai summary (bring your own key, direct from browser) ----
 // ---- ai features (bring your own key) ----
 let currentHoliday = null;
 window.selectHoliday = (name, date) => {
@@ -857,7 +866,6 @@ document.addEventListener("click", (e) => {
 });
 renderProviderDropdown();
 
-
 function aiSystemPrompt() {
     const now = new Date();
     const today = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -899,7 +907,6 @@ async function callAi(messages) {
     if (!r.ok) throw new Error(data.error?.message || "request failed");
     return data.choices?.[0]?.message?.content || "";
 }
-
 
 function renderMarkdown(text) {
     const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -955,7 +962,7 @@ document.getElementById("ai-form").addEventListener("submit", async (e) => {
     inputEl.value = "";
     let prompt;
     if (!aiHistory.length) {
-        // first message: summary, text (if any) is extra instruction
+        // first message: empty means summary, text is a question
         prompt = text
             ? `The reader is looking at the holiday "${currentHoliday.name}" (${currentHoliday.date}, ${currentHoliday.country}) and asks: ${text}\n\nAnswer using your own knowledge, in a short, friendly way. You may use light markdown (bold, lists, headings), it will be rendered.`
             : `Summarize the holiday "${currentHoliday.name}" (${currentHoliday.date}, ${currentHoliday.country}) in a short, friendly way for a general reader, using your own knowledge. Cover what it is, why it exists, and how people mark it. You may use light markdown (bold, lists, headings), it will be rendered.`;
@@ -1032,7 +1039,7 @@ document.getElementById("ai-save-btn").addEventListener("click", async () => {
     const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify({ key, provider: aiProvider.value, model: aiModel.value })));
     localStorage.setItem("wtnh-ai-key", JSON.stringify({ salt: b64(salt), iv: b64(iv), cipher: b64(cipher) }));
     document.getElementById("ai-password").value = "";
-    aiSaveStatus.textContent = "saved encrypted with your new password.";
+    aiSaveStatus.textContent = "saved encrypted.";
     refreshSavedKeyUi();
 });
 
@@ -1063,7 +1070,7 @@ document.getElementById("ai-clear-btn").addEventListener("click", () => {
     refreshSavedKeyUi();
 });
 
-// ---- unlock popup on load ----
+// ---- unlock popup ----
 async function unlockSavedKey(password) {
     const saved = JSON.parse(localStorage.getItem("wtnh-ai-key"));
     const aes = await deriveKey(password, unb64(saved.salt));
@@ -1078,7 +1085,7 @@ async function unlockSavedKey(password) {
     refreshSavedKeyUi();
 }
 const unlockModal = document.getElementById("unlock-modal");
-setTimeout(() => input.focus(), 50);
+setTimeout(() => { if (!new URLSearchParams(location.search).get("country")) input.focus(); }, 50);
 async function tryUnlockPopup() {
     const status = document.getElementById("unlock-status");
     try {
@@ -1108,6 +1115,8 @@ document.querySelector("h1").addEventListener("click", () => {
     const cal = document.getElementById("calendar"); if (cal) { cal.hidden = true; cal.innerHTML = ""; }
     document.getElementById("selected-holiday").hidden = true;
     document.getElementById("ai").hidden = true;
+    document.getElementById("share").hidden = true;
+    try { const url = new URL(location.href); url.searchParams.delete("country"); history.replaceState(null, "", url); } catch {}
     currentHoliday = null;
     aiHistory = [];
     aiChat.innerHTML = "";
@@ -1173,3 +1182,37 @@ document.getElementById("ai-start-fresh").addEventListener("click", () => {
     aiSaveStatus.textContent = "saved key forgotten, start fresh.";
     refreshSavedKeyUi();
 });
+
+// ---- share link (?country=AU) ----
+document.getElementById("share").addEventListener("click", async () => {
+    const label = document.getElementById("share-label");
+    const url = location.href;
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: "wtnh", text: "whens the next holiday?", url });
+            return;
+        }
+        throw new Error("no share sheet");
+    } catch (err) {
+        if (err.name === "AbortError") return;
+        try {
+            await navigator.clipboard.writeText(url);
+            label.textContent = "link copied";
+        } catch {
+            label.textContent = url;
+        }
+        setTimeout(() => { label.textContent = "share"; }, 2000);
+    }
+});
+
+// open shared country link straight away
+try {
+    const shared = new URLSearchParams(location.search).get("country");
+    if (shared) {
+        const match = COUNTRIES.find(([, code]) => code === shared.toUpperCase());
+        if (match) {
+            choose({ name: match[0], code: match[1] });
+            form.requestSubmit();
+        }
+    }
+} catch {}
