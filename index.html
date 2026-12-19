@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <title>wtnh</title>
+</head>
+<body>
+    <main class="card">
+        <h1>wtnh</h1>
+        <h3>(whens the next holiday?)</h3>
+        <p class="tagline">a webapp designed to tell you when the next holiday is in your country</p>
+        <form id="holiday-form">
+            <label for="country">country code</label>
+            <div class="field">
+                <input id="country" placeholder="e.g. us" maxlength="2" autocomplete="country" required>
+                <button type="submit" id="go">find next holiday</button>
+            </div>
+        </form>
+        <p id="result" role="status" aria-live="polite"></p>
+        <p class="note">wtnh uses some apis to source this data.</p>
+    </main>
+    <script>
+        const form = document.getElementById("holiday-form");
+        const input = document.getElementById("country");
+        const button = document.getElementById("go");
+        const result = document.getElementById("result");
+
+        async function fromNager(country, year) {
+            const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
+            if (res.status === 204 || !res.ok) return null;
+            const holidays = await res.json();
+            return holidays.map(h => ({ date: h.date, name: h.name }));
+        }
+
+        async function fromCalendarGlobe(country, year) {
+            const res = await fetch("https://www.calendarglobe.com/api/v1/countries.json");
+            if (!res.ok) return null;
+            const { countries } = await res.json();
+            const match = countries.find(c => c.code === country);
+            const url = match && match.years[String(year)];
+            if (!url) return null;
+            const data = await fetch(url);
+            if (!data.ok) return null;
+            const json = await data.json();
+            return json.holidays
+                .filter(h => h.type === "public")
+                .map(h => ({ date: h.date, name: h.name }));
+        }
+
+        async function findNext(country, startYear) {
+            const today = new Date().toISOString().slice(0, 10);
+            for (const year of [startYear, startYear + 1]) {
+                let holidays = null;
+                try { holidays = await fromNager(country, year); } catch {}
+                if (!holidays || holidays.length === 0) {
+                    try { holidays = await fromCalendarGlobe(country, year); } catch {}
+                }
+                if (!holidays) continue;
+                const next = holidays
+                    .sort((a, b) => a.date.localeCompare(b.date))
+                    .find(h => h.date >= today);
+                if (next) return next;
+            }
+            return null;
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const country = input.value.trim().toUpperCase();
+            if (!country) { result.textContent = "enter a country code."; return; }
+            result.textContent = "loading...";
+            result.className = "loading";
+            button.disabled = true;
+            try {
+                const next = await findNext(country, new Date().getFullYear());
+                if (!next) throw new Error();
+                result.textContent = `${next.name} on ${next.date}`;
+                result.className = "success";
+            } catch {
+                result.textContent = "could not fetch holidays for that country.";
+                result.className = "error";
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
