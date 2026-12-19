@@ -306,9 +306,93 @@ button:disabled {
 
 .note {
   margin: 1.5rem 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
   font-size: 0.85rem;
   color: #3f645c;
   opacity: 0.8;
+  cursor: pointer;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.note:hover {
+  opacity: 1;
+  color: #0b5f59;
+  text-decoration: underline;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 50;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 58, 52, 0.35);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.18s ease-out;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border: 1px solid #a7d9cc;
+  border-radius: 18px;
+  padding: 1.75rem;
+  box-shadow: 0 20px 44px rgba(15, 58, 52, 0.25);
+  animation: pop-in 0.2s ease-out;
+}
+
+.modal-card p {
+  margin: 0 0 1.25rem;
+  line-height: 1.55;
+  color: #173a34;
+}
+
+.modal-close {
+  background: #effaf6;
+  color: #0b5f59;
+  border: 1px solid #a7d9cc;
+  font-weight: 600;
+}
+
+.modal-close:hover {
+  background: #dff5ee;
+  box-shadow: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .credit {

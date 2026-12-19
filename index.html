@@ -27,9 +27,16 @@
         </form>
         <p id="result" role="status" aria-live="polite"></p>
         <p id="source" class="source" hidden></p>
-        <p class="note">wtnh uses some apis to source this data.</p>
+        <button type="button" id="apis" class="note">wtnh uses some apis to source this data.</button>
         <p class="credit">by <a href="https://vihar.cc" target="_blank" rel="noopener">vihar</a></p>
     </main>
+    <div id="apis-modal" class="modal" hidden>
+        <div class="modal-backdrop"></div>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apis-text">
+            <p id="apis-text">wtnh could not have been possible without the people behind the apis. wtnh takes your input, wraps them into an api request and shows you the information nicely</p>
+            <button type="button" id="apis-close" class="modal-close">close</button>
+        </div>
+    </div>
     <script>
         const form = document.getElementById("holiday-form");
         const input = document.getElementById("country");
@@ -251,6 +258,27 @@
 
         document.addEventListener("click", (e) => {
             if (!e.target.closest(".combo")) closeList();
+        });
+
+        const apisButton = document.getElementById("apis");
+        const apisModal = document.getElementById("apis-modal");
+        const apisClose = document.getElementById("apis-close");
+
+        function closeModal() {
+            apisModal.hidden = true;
+        }
+
+        apisButton.addEventListener("click", () => {
+            apisModal.hidden = false;
+            apisClose.focus();
+        });
+
+        apisClose.addEventListener("click", closeModal);
+
+        apisModal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !apisModal.hidden) closeModal();
         });
 
         async function fromNager(country, year) {
