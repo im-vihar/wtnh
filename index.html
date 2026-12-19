@@ -22,6 +22,7 @@
             </div>
         </form>
         <p id="result" role="status" aria-live="polite"></p>
+        <p id="source" class="source" hidden></p>
         <p class="note">wtnh uses some apis to source this data.</p>
     </main>
     <script>
@@ -29,6 +30,11 @@
         const input = document.getElementById("country");
         const button = document.getElementById("go");
         const result = document.getElementById("result");
+        const source = document.getElementById("source");
+        const sources = {
+            nager: { label: "nager.date", url: "https://date.nager.at/" },
+            calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" }
+        };
 
         async function fromNager(country, year) {
             const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
@@ -56,15 +62,17 @@
             const today = new Date().toISOString().slice(0, 10);
             for (const year of [startYear, startYear + 1]) {
                 let holidays = null;
+                let used = "nager";
                 try { holidays = await fromNager(country, year); } catch {}
                 if (!holidays || holidays.length === 0) {
+                    used = "calendarglobe";
                     try { holidays = await fromCalendarGlobe(country, year); } catch {}
                 }
                 if (!holidays) continue;
                 const next = holidays
                     .sort((a, b) => a.date.localeCompare(b.date))
                     .find(h => h.date >= today);
-                if (next) return next;
+                if (next) return { ...next, source: used };
             }
             return null;
         }
@@ -75,12 +83,16 @@
             if (!country) { result.textContent = "enter a country code."; return; }
             result.textContent = "loading...";
             result.className = "loading";
+            source.hidden = true;
             button.disabled = true;
             try {
                 const next = await findNext(country, new Date().getFullYear());
                 if (!next) throw new Error();
                 result.textContent = `${next.name} on ${next.date}`;
                 result.className = "success";
+                const s = sources[next.source];
+                source.innerHTML = `source: <a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`;
+                source.hidden = false;
             } catch {
                 result.textContent = "could not fetch holidays for that country.";
                 result.className = "error";

@@ -119,6 +119,16 @@ button:disabled {
   color: #c0392b;
 }
 
+.source {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #3f645c;
+}
+
+.source a {
+  color: #0f766e;
+}
+
 .note {
   margin: 1.5rem 0 0;
   font-size: 0.85rem;
