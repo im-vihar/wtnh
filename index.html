@@ -57,6 +57,8 @@
         let selectedCode = null;
         let activeIndex = -1;
         let visible = [];
+        let inputWasFocused = false;
+        let closeTimer = null;
 
         function flagImg(code) {
             const img = document.createElement("img");
@@ -169,14 +171,22 @@
                     list.appendChild(li);
                 });
             }
+            clearTimeout(closeTimer);
+            list.classList.remove("closing");
             list.hidden = false;
             input.setAttribute("aria-expanded", "true");
         }
 
         function closeList() {
-            list.hidden = true;
+            if (list.hidden || list.classList.contains("closing")) return;
+            list.classList.add("closing");
             input.setAttribute("aria-expanded", "false");
-            activeIndex = -1;
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => {
+                list.hidden = true;
+                list.classList.remove("closing");
+                activeIndex = -1;
+            }, 140);
         }
 
         function choose(country) {
@@ -208,10 +218,20 @@
             renderOptions(input.value);
         });
 
+        input.addEventListener("mousedown", () => {
+            inputWasFocused = document.activeElement === input;
+        });
+
         input.addEventListener("click", () => {
-            if (selectedCode) {
-                clearSelected();
-                renderOptions("");
+            if (inputWasFocused) {
+                if (!list.hidden && !list.classList.contains("closing")) {
+                    closeList();
+                } else if (selectedCode) {
+                    clearSelected();
+                    renderOptions("");
+                } else {
+                    renderOptions(input.value);
+                }
             }
         });
 
@@ -229,12 +249,12 @@
                 renderOptions("");
             } else if (e.key === "ArrowDown") {
                 e.preventDefault();
-                if (list.hidden) renderOptions(selectedCode ? "" : input.value);
+                if (list.hidden || list.classList.contains("closing")) renderOptions(selectedCode ? "" : input.value);
                 setActive(activeIndex + 1);
             } else if (e.key === "ArrowUp") {
                 e.preventDefault();
                 setActive(activeIndex - 1);
-            } else if (e.key === "Enter" && !list.hidden && visible.length > 0) {
+            } else if (e.key === "Enter" && !list.hidden && !list.classList.contains("closing") && visible.length > 0) {
                 e.preventDefault();
                 const country = activeIndex >= 0 ? visible[activeIndex] : visible[0];
                 choose({ name: country.name, code: country.code });
@@ -268,11 +288,21 @@
         const apisModal = document.getElementById("apis-modal");
         const apisClose = document.getElementById("apis-close");
 
+        let modalCloseTimer = null;
+
         function closeModal() {
-            apisModal.hidden = true;
+            if (apisModal.hidden || apisModal.classList.contains("closing")) return;
+            apisModal.classList.add("closing");
+            clearTimeout(modalCloseTimer);
+            modalCloseTimer = setTimeout(() => {
+                apisModal.hidden = true;
+                apisModal.classList.remove("closing");
+            }, 160);
         }
 
         apisButton.addEventListener("click", () => {
+            clearTimeout(modalCloseTimer);
+            apisModal.classList.remove("closing");
             apisModal.hidden = false;
             apisClose.focus();
         });
