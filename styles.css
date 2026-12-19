@@ -1,3 +1,53 @@
+:root {
+  color-scheme: light;
+  --bg: #ececea;
+  --surface: #f7f7f5;
+  --text: #173a34;
+  --muted: #3f645c;
+  --soft: #456a61;
+  --accent: #0f766e;
+  --accent-hover: #0b5f59;
+  --solid: #0f766e;
+  --solid-hover: #0b5f59;
+  --on-solid: #fff;
+  --border: #d6d6d2;
+  --border-soft: #e0e0dc;
+  --border-faint: #e8e8e4;
+  --tint: #efefec;
+  --hover: #e4e4e0;
+  --day-hover: #e7e7e3;
+  --success: #15803d;
+  --error: #c0392b;
+  --tooltip-bg: #2f2f2b;
+  --tooltip-text: #fff;
+  --backdrop: rgba(20, 20, 18, 0.45);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #202020;
+  --text: #e8e8e5;
+  --muted: #a6a6a3;
+  --soft: #8f8f8c;
+  --accent: #5ad6c0;
+  --accent-hover: #7fe5d3;
+  --solid: #14766b;
+  --solid-hover: #0f665c;
+  --on-solid: #fff;
+  --border: #383838;
+  --border-soft: #2e2e2e;
+  --border-faint: #292929;
+  --tint: #2a2a2a;
+  --hover: #303030;
+  --day-hover: #2c2c2c;
+  --success: #6ee7a0;
+  --error: #ff8a7a;
+  --tooltip-bg: #e8e8e5;
+  --tooltip-text: #191919;
+  --backdrop: rgba(0, 0, 0, 0.65);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,7 +55,7 @@
 html {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #a7d9cc #effaf6;
+  scrollbar-color: var(--border) var(--bg);
 }
 
 html::-webkit-scrollbar {
@@ -13,23 +63,23 @@ html::-webkit-scrollbar {
 }
 
 html::-webkit-scrollbar-track {
-  background: #effaf6;
+  background: var(--bg);
 }
 
 html::-webkit-scrollbar-thumb {
-  background: #a7d9cc;
+  background: var(--border);
   border-radius: 999px;
-  border: 2px solid #effaf6;
+  border: 2px solid var(--bg);
 }
 
 html::-webkit-scrollbar-thumb:hover {
-  background: #0f766e;
+  background: var(--accent);
 }
 
 body {
   font-family: "Sour Gummy", sans-serif;
-  background: #effaf6;
-  color: #173a34;
+  background: var(--bg);
+  color: var(--text);
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -39,14 +89,47 @@ body {
 }
 
 .card {
+  position: relative;
   width: 100%;
   max-width: 480px;
-  background: #fff;
-  border: 1px solid #d3ece5;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
   border-radius: 14px;
   padding: 2rem;
   text-align: center;
   animation: card-in 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--muted);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
+  color: var(--accent);
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+html[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
 }
 
 @keyframes card-in {
@@ -65,18 +148,18 @@ h1 {
   font-weight: 700;
   font-size: 2.5rem;
   margin: 0;
-  color: #0f766e;
+  color: var(--accent);
 }
 
 h3 {
   font-family: "Sour Gummy", sans-serif;
   font-weight: 600;
   margin: 0.25rem 0 1rem;
-  color: #3f645c;
+  color: var(--muted);
 }
 
 .tagline {
-  color: #3f645c;
+  color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.5;
   margin: 0 0 1.5rem;
@@ -87,7 +170,7 @@ label {
   text-align: left;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #3f645c;
+  color: var(--muted);
   margin-bottom: 0.35rem;
 }
 
@@ -149,8 +232,8 @@ label {
   margin: 0;
   padding: 0.35rem;
   list-style: none;
-  background: #fff;
-  border: 1px solid #cfe7e1;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
   border-radius: 10px;
   max-height: 260px;
   overflow-y: auto;
@@ -158,7 +241,7 @@ label {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #a7d9cc transparent;
+  scrollbar-color: var(--border) transparent;
   text-align: left;
   z-index: 10;
   animation: drop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -173,9 +256,9 @@ label {
 }
 
 .dropdown::-webkit-scrollbar-thumb {
-  background: #a7d9cc;
+  background: var(--border);
   border-radius: 999px;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
 }
 
 @keyframes drop-in {
@@ -223,9 +306,9 @@ label {
 
 .dropdown li.active,
 .dropdown li:hover {
-  background: #dff5ee;
+  background: var(--hover);
   transform: translateX(4px);
-  color: #0b5f59;
+  color: var(--accent-hover);
 }
 
 .dropdown .flag {
@@ -251,7 +334,7 @@ label {
 
 .dropdown li.empty {
   cursor: default;
-  color: #3f645c;
+  color: var(--muted);
 }
 
 .dropdown li.empty:hover {
@@ -263,16 +346,16 @@ label {
   margin-left: auto;
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
-  background: #effaf6;
+  background: var(--tint);
   font-size: 0.75rem;
-  color: #3f645c;
+  color: var(--muted);
   flex-shrink: 0;
   transition: background 0.18s ease;
 }
 
 .dropdown li:hover .code,
 .dropdown li.active .code {
-  background: #fff;
+  background: var(--surface);
 }
 
 input,
@@ -280,27 +363,33 @@ button {
   font: inherit;
   padding: 0.65rem 0.9rem;
   border-radius: 8px;
-  border: 1px solid #a7d9cc;
+  border: 1px solid var(--border);
 }
 
 input {
   width: 100%;
+  background: var(--surface);
+  color: var(--text);
   transition: border-color 0.2s ease, padding-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+input::placeholder {
+  color: var(--muted);
 }
 
 input:focus,
 button:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 input:focus {
-  border-color: #0f766e;
+  border-color: var(--accent);
 }
 
 button {
-  background: #0f766e;
-  color: #fff;
+  background: var(--solid);
+  color: var(--on-solid);
   border: none;
   cursor: pointer;
   font-weight: 600;
@@ -308,7 +397,7 @@ button {
 }
 
 button:hover {
-  background: #0b5f59;
+  background: var(--solid-hover);
 }
 
 button:active {
@@ -345,21 +434,21 @@ button:disabled {
 }
 
 #result.loading {
-  color: #3f645c;
+  color: var(--muted);
 }
 
 #result.success {
-  color: #15803d;
+  color: var(--success);
 }
 
 #result.error {
-  color: #c0392b;
+  color: var(--error);
 }
 
 .source {
   margin: 0.5rem 0 0;
   font-size: 0.8rem;
-  color: #3f645c;
+  color: var(--muted);
 }
 
 .source:not([hidden]) {
@@ -367,18 +456,18 @@ button:disabled {
 }
 
 .source a {
-  color: #0f766e;
+  color: var(--accent);
   transition: color 0.18s ease;
 }
 
 .source a:hover {
-  color: #0b5f59;
+  color: var(--accent-hover);
 }
 
 .calendar {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #e0f1ec;
+  border-top: 1px solid var(--border-faint);
   text-align: left;
   animation: rise-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -391,7 +480,7 @@ button:disabled {
   margin: 0 0 0.6rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #173a34;
+  color: var(--text);
 }
 
 .calendar-grid {
@@ -403,7 +492,7 @@ button:disabled {
 .calendar-weekday {
   font-size: 0.65rem;
   font-weight: 600;
-  color: #3f645c;
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding-bottom: 0.2rem;
@@ -416,42 +505,42 @@ button:disabled {
   justify-content: center;
   border-radius: 6px;
   font-size: 0.8rem;
-  color: #173a34;
+  color: var(--text);
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .calendar-day:not(.blank):not(.holiday):hover {
-  background: #e4f6f0;
+  background: var(--day-hover);
   transform: translateY(-1px);
 }
 
 .calendar-day.today {
-  color: #0f766e;
+  color: var(--accent);
   font-weight: 700;
-  outline: 1.5px solid #0f766e;
+  outline: 1.5px solid var(--accent);
   outline-offset: -1.5px;
 }
 
 .calendar-day.holiday {
   position: relative;
-  background: #0f766e;
-  color: #fff;
+  background: var(--solid);
+  color: var(--on-solid);
   font-weight: 700;
   cursor: help;
   animation: day-pop 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .calendar-day.holiday:hover {
-  background: #0b5f59;
+  background: var(--solid-hover);
   transform: translateY(-2px) scale(1.05);
 }
 
-.calendar-day.holiday:focus-visible {
-  outline: 2px solid #0f766e;
+.calendar-day[data-tooltip]:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.calendar-day.holiday::after {
+.calendar-day[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 8px);
@@ -461,8 +550,8 @@ button:disabled {
   max-width: 180px;
   padding: 0.4rem 0.55rem;
   border-radius: 6px;
-  background: #173a34;
-  color: #fff;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.3;
@@ -475,28 +564,33 @@ button:disabled {
   z-index: 20;
 }
 
-.calendar-day.holiday.tooltip-left::after {
+.calendar-day[data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+
+.calendar-day[data-tooltip].tooltip-left::after {
   left: 0;
   transform: translate(0, 4px);
 }
 
-.calendar-day.holiday.tooltip-right::after {
+.calendar-day[data-tooltip].tooltip-right::after {
   left: auto;
   right: 0;
   transform: translate(0, 4px);
 }
 
-.calendar-day.holiday:hover::after,
-.calendar-day.holiday:focus-visible::after {
+.calendar-day[data-tooltip]:hover::after,
+.calendar-day[data-tooltip]:focus-visible::after {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
 }
 
-.calendar-day.holiday.tooltip-left:hover::after,
-.calendar-day.holiday.tooltip-left:focus-visible::after,
-.calendar-day.holiday.tooltip-right:hover::after,
-.calendar-day.holiday.tooltip-right:focus-visible::after {
+.calendar-day[data-tooltip].tooltip-left:hover::after,
+.calendar-day[data-tooltip].tooltip-left:focus-visible::after,
+.calendar-day[data-tooltip].tooltip-right:hover::after,
+.calendar-day[data-tooltip].tooltip-right:focus-visible::after {
   transform: translate(0, 0);
 }
 
@@ -518,13 +612,13 @@ button:disabled {
   border: none;
   font-family: inherit;
   font-size: 0.85rem;
-  color: #456a61;
+  color: var(--soft);
   cursor: pointer;
   transition: opacity 0.18s ease, color 0.18s ease;
 }
 
 .note:hover {
-  color: #0b5f59;
+  color: var(--accent-hover);
   text-decoration: underline;
   background: none;
   transform: none;
@@ -551,7 +645,7 @@ button:disabled {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(12, 32, 28, 0.45);
+  background: var(--backdrop);
   animation: fade-in 0.18s ease-out;
 }
 
@@ -559,8 +653,8 @@ button:disabled {
   position: relative;
   width: 100%;
   max-width: 380px;
-  background: #fff;
-  border: 1px solid #cfe7e1;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
   border-radius: 14px;
   padding: 1.75rem;
   animation: pop-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -569,7 +663,7 @@ button:disabled {
 .modal-card p {
   margin: 0 0 1rem;
   line-height: 1.55;
-  color: #173a34;
+  color: var(--text);
 }
 
 .api-list {
@@ -606,16 +700,16 @@ button:disabled {
   display: block;
   padding: 0.55rem 0.75rem;
   border-radius: 8px;
-  background: #effaf6;
-  color: #0f766e;
+  background: var(--tint);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
   transition: background 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease;
 }
 
 .api-list a:hover {
-  background: #dff5ee;
-  color: #0b5f59;
+  background: var(--hover);
+  color: var(--accent-hover);
   transform: translateX(3px);
 }
 
@@ -624,14 +718,14 @@ button:disabled {
 }
 
 .modal-close {
-  background: #effaf6;
-  color: #0b5f59;
-  border: 1px solid #a7d9cc;
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid var(--border);
   font-weight: 600;
 }
 
 .modal-close:hover {
-  background: #dff5ee;
+  background: var(--hover);
 }
 
 @keyframes fade-in {
@@ -685,12 +779,12 @@ button:disabled {
 .credit {
   margin: 0.75rem 0 0;
   font-size: 0.8rem;
-  color: #3f645c;
+  color: var(--muted);
 }
 
 .credit a {
   display: inline-block;
-  color: #0f766e;
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
@@ -698,8 +792,8 @@ button:disabled {
 }
 
 .credit a:hover {
-  color: #0b5f59;
-  border-bottom-color: #0b5f59;
+  color: var(--accent-hover);
+  border-bottom-color: var(--accent-hover);
 }
 
 .credit a:active {

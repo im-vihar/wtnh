@@ -6,11 +6,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            let saved = null;
+            try { saved = localStorage.getItem("theme"); } catch {}
+            const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.dataset.theme = dark ? "dark" : "light";
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
     <title>wtnh</title>
 </head>
 <body>
     <main class="card">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="switch to dark mode">
+            <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
         <h1>wtnh</h1>
         <h3>(whens the next holiday?)</h3>
         <p class="tagline">a webapp designed to tell you when the next holiday is in your country</p>
@@ -56,6 +68,7 @@
         const result = document.getElementById("result");
         const source = document.getElementById("source");
         const calendar = document.getElementById("calendar");
+        const themeToggle = document.getElementById("theme-toggle");
         const sources = {
             nager: { label: "nager.date", url: "https://date.nager.at/" },
             calendarglobe: { label: "calendarglobe", url: "https://www.calendarglobe.com/" },
@@ -71,6 +84,21 @@
         let visible = [];
         let inputWasFocused = false;
         let closeTimer = null;
+
+        function syncThemeButton() {
+            const label = document.documentElement.dataset.theme === "dark" ? "switch to light mode" : "switch to dark mode";
+            themeToggle.setAttribute("aria-label", label);
+            themeToggle.title = label;
+        }
+
+        syncThemeButton();
+
+        themeToggle.addEventListener("click", () => {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem("theme", next); } catch {}
+            syncThemeButton();
+        });
 
         function flagImg(code) {
             const img = document.createElement("img");
@@ -464,16 +492,18 @@
                 cell.textContent = day;
                 const key = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                 const names = holidays.get(key);
-                if (names) {
-                    cell.classList.add("holiday");
+                const isToday = isCurrentMonth && day === now.getDate();
+                if (names) cell.classList.add("holiday");
+                if (isToday) cell.classList.add("today");
+                const tooltip = [isToday ? "Today" : null, names ? names.join(", ") : null].filter(Boolean).join(" — ");
+                if (tooltip) {
                     const column = (firstDay + day - 1) % 7;
                     if (column <= 1) cell.classList.add("tooltip-left");
                     else if (column >= 5) cell.classList.add("tooltip-right");
-                    cell.dataset.tooltip = names.join(", ");
+                    cell.dataset.tooltip = tooltip;
                     cell.tabIndex = 0;
-                    cell.setAttribute("aria-label", `${day}: ${names.join(", ")}`);
+                    cell.setAttribute("aria-label", isToday && names ? `Today: ${names.join(", ")}` : isToday ? "Today" : `${day}: ${names.join(", ")}`);
                 }
-                if (isCurrentMonth && day === now.getDate()) cell.classList.add("today");
                 grid.appendChild(cell);
             }
 
